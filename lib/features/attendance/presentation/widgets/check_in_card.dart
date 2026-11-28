@@ -1,81 +1,67 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/surface_card.dart';
 import '../../../../core/clock_provider.dart';
+import '../../../../core/pill_button.dart';
+import '../../../../core/theme.dart';
 import '../../domain/attendance.dart';
 import '../../domain/attendance_policy.dart';
-import '../providers.dart';
 import '../capture_page.dart';
-import 'scan_emblem.dart';
+import '../providers.dart';
+import 'today_record.dart';
 
+/// Tombol aksi utama: "Check in now" (pill gelap) atau status kalau sudah absen.
 class CheckInCard extends ConsumerWidget {
   const CheckInCard({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final records = ref.watch(attendanceProvider);
     final now = AttendancePolicy.wib(ref.watch(clockProvider).asData?.value ?? DateTime.now());
-    Attendance? today;
-    for (final record in records.asData?.value ?? <Attendance>[]) {
-      final date = record.createdAt == null ? null : AttendancePolicy.wib(record.createdAt!);
-      if (date?.year == now.year && date?.month == now.month && date?.day == now.day) {
-        today = record;
-      }
-    }
-    return SurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                today == null ? Icons.camera_alt_outlined : Icons.task_alt,
-                color:
-                    today?.createdAt != null &&
-                        AttendancePolicy.status(today!.createdAt!) == AttendanceStatus.late
-                    ? Theme.of(context).colorScheme.error
-                    : Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  today == null ? 'Absen hari ini' : today.statusLabel,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          const Center(child: ScanEmblem()),
-          const SizedBox(height: 12),
-          Text(
-            today == null ? 'Wajah siap, absen beres.' : 'Absenmu sudah tersimpan.',
-            style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w600, letterSpacing: -.5),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            today == null
-                ? 'Pakai kamera depan, cek fotonya, lalu kirim. Lewat 07.00 WIB tercatat telat.'
-                : 'Kamu bisa lihat foto dan jam masuknya di Riwayat.',
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.6),
-          ),
-          const SizedBox(height: 22),
-          FilledButton.icon(
-            onPressed: today != null || !records.hasValue
+    final today = todayRecord(records.asData?.value ?? <Attendance>[], now);
+    final p = KlockPalette.of(context);
+    final status = today?.createdAt == null ? null : AttendancePolicy.status(today!.createdAt!);
+    final bg = status == AttendanceStatus.onTime
+        ? KlockPalette.of(context).greenFill
+        : status == AttendanceStatus.late
+        ? KlockPalette.of(context).orangeFill
+        : p.soft;
+    final fg = status == null ? p.onSoft : ink;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (today == null)
+          PillButton(
+            label: 'Check in now',
+            icon: Icons.photo_camera_rounded,
+            onPressed: !records.hasValue
                 ? null
-                : () =>
-                      Navigator.of(context)
-                          .push(MaterialPageRoute<void>(builder: (_) => const CapturePage())),
-            icon: Icon(today == null ? Icons.camera_alt_outlined : Icons.done),
-            label: Text(today == null ? 'Foto & absen' : 'Sudah absen'),
-          ),
-          if (records.hasError)
-            TextButton(
-              onPressed: () => ref.invalidate(attendanceProvider),
-              child: const Text('Belum terhubung · Coba lagi'),
+                : () => Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute<void>(builder: (_) => const CapturePage())),
+          )
+        else
+          Container(
+            height: 60,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.check_circle_rounded, size: 22, color: fg),
+                const SizedBox(width: 10),
+                Text(
+                  'Checked in · ${statusText(today)}',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: fg),
+                ),
+              ],
             ),
-        ],
-      ),
+          ),
+        if (records.hasError)
+          TextButton(
+            onPressed: () => ref.invalidate(attendanceProvider),
+            child: const Text('Not connected · Retry'),
+          ),
+      ],
     );
   }
 }

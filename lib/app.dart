@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/theme.dart';
 import 'core/atmosphere.dart';
+import 'core/mascot.dart';
 import 'core/theme_provider.dart';
 import 'features/auth/auth_providers.dart';
 import 'features/auth/login_page.dart';
@@ -14,7 +15,7 @@ class KlockApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp(
-    title: 'Klock App',
+    title: 'Fiday',
     builder: (_, child) => Atmosphere(child: child!),
     debugShowCheckedModeBanner: false,
     theme: buildTheme(Brightness.light),
@@ -26,7 +27,7 @@ class KlockApp extends ConsumerWidget {
               child: Padding(
                 padding: EdgeInsets.all(32),
                 child: Text(
-                  'Firebase belum terhubung. Selesaikan TODO-F01; lihat docs/BRIEF-SISWA.pdf.',
+                  'Firebase is not connected. Finish TODO-F01; see docs/BRIEF-SISWA.pdf.',
                 ),
               ),
             ),
@@ -34,9 +35,11 @@ class KlockApp extends ConsumerWidget {
         : ref
               .watch(sessionProvider)
               .when(
-                loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+                loading: () => const Scaffold(
+                  body: Center(child: Mascot(size: 96, mood: MascotMood.watching)),
+                ),
                 error: (_, _) => const Scaffold(
-                  body: Center(child: Text('Gagal membaca sesi. Mulai ulang aplikasi.')),
+                  body: Center(child: Text('Could not read your session. Please restart the app.')),
                 ),
                 data: (signedIn) => signedIn ? const AppShell() : const LoginPage(),
               ),

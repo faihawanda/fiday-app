@@ -41,11 +41,11 @@ class CameraSession extends ChangeNotifier with WidgetsBindingObserver {
     } on CameraException catch (e) {
       await next?.dispose();
       error = e.code.contains('Access')
-          ? 'Kamera belum diizinkan. Buka Pengaturan HP → Klock App → izinkan Kamera, lalu coba lagi.'
-          : 'Kamera belum bisa dibuka. Coba lagi, ya.';
+          ? 'Camera access is off. Open your phone Settings → Fiday → allow Camera, then try again.'
+          : 'The camera could not be opened. Please try again.';
     } catch (e) {
       await next?.dispose();
-      error = e is StateError ? e.message.toString() : 'Kamera bermasalah. Coba lagi.';
+      error = e is StateError ? e.message.toString() : 'Camera problem. Please try again.';
     } finally {
       _opening = false;
       if (!_closed) {
@@ -64,7 +64,7 @@ class CameraSession extends ChangeNotifier with WidgetsBindingObserver {
       final file = await camera.takePicture();
       return await PhotoCodec.compress(await file.readAsBytes());
     } catch (_) {
-      error = 'Fotonya belum tersimpan. Coba ambil lagi, ya.';
+      error = 'The photo was not saved. Please try again.';
       return null;
     } finally {
       busy = false;

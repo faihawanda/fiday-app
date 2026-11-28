@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'theme.dart';
 import 'theme_provider.dart';
 
 class ThemePicker extends ConsumerWidget {
@@ -9,12 +10,12 @@ class ThemePicker extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(themeProvider).asData?.value ?? ThemeMode.system;
     final scheme = Theme.of(context).colorScheme;
+    final p = KlockPalette.of(context);
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: scheme.surface.withValues(alpha: .55),
+        color: p.cardSoft,
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: .4)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -34,7 +35,7 @@ class ThemePicker extends ConsumerWidget {
                     } catch (_) {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Tampilan belum tersimpan. Coba lagi, ya.')),
+                          const SnackBar(content: Text('Appearance was not saved. Please try again.')),
                         );
                       }
                     }
@@ -46,16 +47,7 @@ class ThemePicker extends ConsumerWidget {
                     height: 38,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(24),
-                      color: selected == mode ? scheme.primary : Colors.transparent,
-                      boxShadow: selected == mode
-                          ? [
-                              BoxShadow(
-                                color: scheme.primary.withValues(alpha: .25),
-                                blurRadius: 12,
-                                offset: const Offset(0, 3),
-                              ),
-                            ]
-                          : [],
+                      color: selected == mode ? p.cta : Colors.transparent,
                     ),
                     child: AnimatedRotation(
                       turns: selected == mode ? 0 : -.08,
@@ -63,7 +55,7 @@ class ThemePicker extends ConsumerWidget {
                       child: Icon(
                         _icon(mode),
                         size: 19,
-                        color: selected == mode ? scheme.onPrimary : scheme.onSurfaceVariant,
+                        color: selected == mode ? p.onCta : scheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -76,9 +68,9 @@ class ThemePicker extends ConsumerWidget {
   }
 
   String _label(ThemeMode mode) => switch (mode) {
-    ThemeMode.system => 'Ikuti HP',
-    ThemeMode.light => 'Terang',
-    ThemeMode.dark => 'Gelap',
+    ThemeMode.system => 'Follow phone',
+    ThemeMode.light => 'Light',
+    ThemeMode.dark => 'Dark',
   };
   IconData _icon(ThemeMode mode) => switch (mode) {
     ThemeMode.system => Icons.phone_android_rounded,

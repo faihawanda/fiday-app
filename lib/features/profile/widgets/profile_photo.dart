@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../attendance/data/camera_service.dart';
+import '../../../core/theme.dart';
 import '../profile_repository.dart';
 
 class ProfilePhoto extends ConsumerStatefulWidget {
@@ -20,11 +21,11 @@ class _ProfilePhotoState extends ConsumerState<ProfilePhoto> {
       final save = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Pakai foto ini?'),
+          title: const Text('Use this photo?'),
           content: ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.memory(photo)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
-            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Simpan')),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Save')),
           ],
         ),
       );
@@ -34,7 +35,7 @@ class _ProfilePhotoState extends ConsumerState<ProfilePhoto> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Foto profil belum tersimpan. Cek koneksi, lalu coba lagi.'),
+            content: Text('Profile photo was not saved. Check your connection and try again.'),
           ),
         );
       }
@@ -47,44 +48,37 @@ class _ProfilePhotoState extends ConsumerState<ProfilePhoto> {
   Widget build(BuildContext context) {
     final avatar = ref.watch(avatarProvider);
     final bytes = avatar.asData?.value;
+    final palette = KlockPalette.of(context);
     return Column(
       children: [
         Container(
-          padding: const EdgeInsets.all(5),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: LinearGradient(
-              colors: [
-                Theme.of(context).colorScheme.primary.withValues(alpha: .65),
-                const Color(0xFF8BD8CA),
-                const Color(0xFFF2C3B4),
-              ],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: .18),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(color: palette.blue, shape: BoxShape.circle),
           child: CircleAvatar(
             radius: 46,
-            backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+            backgroundColor: palette.soft,
             backgroundImage: bytes == null ? null : MemoryImage(bytes),
-            child: bytes == null ? const Icon(Icons.person_outline, size: 42) : null,
+            child: bytes == null
+                ? Icon(Icons.person_rounded, size: 44, color: palette.onSoft)
+                : null,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         TextButton.icon(
+          style: TextButton.styleFrom(
+            backgroundColor: palette.cardSoft,
+            foregroundColor: Theme.of(context).colorScheme.onSurface,
+            minimumSize: const Size(0, 40),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+          ),
           onPressed: busy || avatar.isLoading ? null : change,
-          icon: const Icon(Icons.camera_alt_outlined, size: 18),
-          label: Text(busy ? 'Menyimpan…' : 'Ganti foto'),
+          icon: const Icon(Icons.photo_camera_rounded, size: 18),
+          label: Text(busy ? 'Saving…' : 'Change photo'),
         ),
         if (avatar.hasError)
           TextButton(
             onPressed: () => ref.invalidate(avatarProvider),
-            child: const Text('Foto gagal dimuat · Coba lagi'),
+            child: const Text('Photo failed to load · Retry'),
           ),
       ],
     );

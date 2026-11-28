@@ -3,7 +3,7 @@
 Kerjakan berurutan. UI/domain/kamera sudah siap. Baca docs/BRIEF-SISWA.pdf.
 Tanda selesai hanya setelah checkpoint diuji; F02/F11/F12 adalah tugas Console/QA.
 
-- [ ] **TODO-F01 — Hubungkan proyek dan inisialisasi Firebase**
+- [✅] **TODO-F01 — Hubungkan proyek dan inisialisasi Firebase**
   - Lokasi: lib/main.dart; android/app/google-services.json
   - Checkpoint: File konfigurasi dikenali dan pemberitahuan startup Firebase hilang. Pesan sesi belum tersedia masih wajar sampai F03-F04 selesai.
 - [ ] **TODO-F02 — Aktifkan Email/Password dan siapkan dua akun**
@@ -27,7 +27,7 @@ Tanda selesai hanya setelah checkpoint diuji; F02/F11/F12 adalah tugas Console/Q
 - [ ] **TODO-F08 — Tulis absensi dengan satu atomic batch**
   - Lokasi: lib/features/attendance/data/attendance_repository.dart > submit
   - Checkpoint: Satu kiriman membuat tiga dokumen konsisten; timestamp berasal dari server; kiriman ulang tidak menambah record.
-- [ ] **TODO-F09 — Unduh bukti foto saat diperlukan**
+- [✅] **TODO-F09 — Unduh bukti foto saat diperlukan**
   - Lokasi: lib/features/attendance/data/attendance_repository.dart > photo
   - Checkpoint: Foto yang dibuka sesuai record. Riwayat tetap hanya membaca metadata.
 - [ ] **TODO-F10 — Baca dan simpan foto profil**

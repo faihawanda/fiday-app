@@ -7,6 +7,9 @@ import 'login_fields.dart';
 import 'auth_repository.dart';
 import '../../core/surface_card.dart';
 import '../../core/enter_motion.dart';
+import '../../core/mascot.dart';
+import '../../core/notice_banner.dart';
+import '../../core/pill_button.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -33,9 +36,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     try {
       await ref.read(authRepositoryProvider).signIn(email.text.trim(), password.text);
     } on FirebaseAuthException {
-      if (mounted) setState(() => error = 'Login gagal. Periksa akun dan koneksi kamu.');
+      if (mounted) setState(() => error = 'Sign-in failed. Check your account and connection.');
     } catch (_) {
-      if (mounted) setState(() => error = 'Belum bisa masuk. Coba lagi.');
+      if (mounted) setState(() => error = 'Could not sign in. Please try again.');
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -43,37 +46,56 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: EnterMotion(
-      child: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(28),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 430),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const LoginHeader(),
-                  SurfaceCard(
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 430),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                EnterMotion(
+                  child: LoginHeader(
+                    mood: busy
+                        ? MascotMood.watching
+                        : error != null
+                        ? MascotMood.confused
+                        : MascotMood.friendly,
+                  ),
+                ),
+                EnterMotion(
+                  delay: const Duration(milliseconds: 120),
+                  child: SurfaceCard(
+                    padding: 14,
                     child: LoginFields(email: email, password: password),
                   ),
-                  const SizedBox(height: 24),
-                  if (error != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: Text(error!, style: const TextStyle(color: Colors.orangeAccent)),
-                    ),
-                  FilledButton(
+                ),
+                const SizedBox(height: 20),
+                if (error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: NoticeBanner(error!),
+                  ),
+                EnterMotion(
+                  delay: const Duration(milliseconds: 220),
+                  child: PillButton(
                     onPressed: busy ? null : login,
-                    child: Text(busy ? 'Menghubungkan…' : 'Masuk →'),
+                    busy: busy,
+                    label: busy ? 'Connecting…' : 'Sign in',
                   ),
-                  const SizedBox(height: 18),
-                  const Text(
-                    'Belum punya akun? Minta ke admin sekolah, ya.',
-                    style: TextStyle(fontSize: 12),
+                ),
+                const SizedBox(height: 18),
+                Center(
+                  child: Text(
+                    'Need an account? Ask your admin.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

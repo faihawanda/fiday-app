@@ -1,78 +1,80 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/surface_card.dart';
+import '../../../../core/theme.dart';
 import '../../domain/attendance.dart';
 import '../../domain/attendance_policy.dart';
 
+/// Dua kartu kecil (bento) di bawah kartu hero: hitungan bulan ini.
 class MonthSummary extends StatelessWidget {
   const MonthSummary({super.key, required this.items});
   final List<Attendance> items;
   @override
   Widget build(BuildContext context) {
-    final confirmed = items.where((item) => item.createdAt != null).toList();
-    final late = confirmed
-        .where((item) => AttendancePolicy.status(item.createdAt!) == AttendanceStatus.late)
-        .length;
-    return Column(
+    final now = AttendancePolicy.wib(DateTime.now());
+    var onTime = 0, tardy = 0;
+    for (final item in items) {
+      final t = item.createdAt;
+      if (t == null) continue;
+      final d = AttendancePolicy.wib(t);
+      if (d.year != now.year || d.month != now.month) continue;
+      if (AttendancePolicy.status(t) == AttendanceStatus.late) {
+        tardy++;
+      } else {
+        onTime++;
+      }
+    }
+    return Row(
+      children: [
+        Expanded(child: _tile('On time', onTime, KlockPalette.of(context).greenFill)),
+        const SizedBox(width: 10),
+        Expanded(child: _tile('Late', tardy, KlockPalette.of(context).orangeFill)),
+      ],
+    );
+  }
+
+  Widget _tile(String label, int value, Color bg) => Container(
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(28)),
+    child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
             Expanded(
-              child: _tile(
-                context,
-                '${confirmed.length - late}',
-                'Tepat waktu',
-                Icons.check_rounded,
-                const Color(0xFF3B9E8B),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _tile(
-                context,
-                '$late',
-                'Telat',
-                Icons.schedule_rounded,
-                const Color(0xFFD58B54),
+              child: Text(
+                '$label · this month',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: ink),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 12),
-        Text(
-          'Dari ${confirmed.length} absensi terakhir.',
-          style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
+        const SizedBox(height: 22),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              '$value',
+              style: const TextStyle(
+                fontSize: 42,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -1.5,
+                height: 1,
+                color: ink,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 5),
+              child: Text(
+                value == 1 ? 'day' : 'days',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ink),
+              ),
+            ),
+          ],
         ),
       ],
-    );
-  }
-
-  Widget _tile(BuildContext context, String value, String label, IconData icon, Color color) =>
-      SurfaceCard(
-        padding: 18,
-        tint: color.withValues(alpha: .25),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: .15),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: Theme.of(context).colorScheme.onSurface, size: 19),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              value,
-              style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: -1),
-            ),
-            Text(
-              label,
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
-            ),
-          ],
-        ),
-      );
+    ),
+  );
 }

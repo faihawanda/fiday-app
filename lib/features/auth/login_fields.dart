@@ -17,9 +17,12 @@ class _LoginFieldsState extends State<LoginFields> {
         keyboardType: TextInputType.emailAddress,
         autocorrect: false,
         autofillHints: const [AutofillHints.email],
-        decoration: const InputDecoration(labelText: 'Email sekolah'),
+        decoration: const InputDecoration(
+          labelText: 'Work email',
+          prefixIcon: Icon(Icons.alternate_email_rounded),
+        ),
       ),
-      const SizedBox(height: 14),
+      const SizedBox(height: 12),
       TextField(
         controller: widget.password,
         obscureText: hidden,
@@ -27,9 +30,10 @@ class _LoginFieldsState extends State<LoginFields> {
         enableSuggestions: false,
         autofillHints: const [AutofillHints.password],
         decoration: InputDecoration(
-          labelText: 'Kata sandi',
+          labelText: 'Password',
+          prefixIcon: const Icon(Icons.lock_outline_rounded),
           suffixIcon: IconButton(
-            tooltip: hidden ? 'Lihat kata sandi' : 'Sembunyikan kata sandi',
+            tooltip: hidden ? 'Show password' : 'Hide password',
             onPressed: () => setState(() => hidden = !hidden),
             icon: Icon(hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
           ),

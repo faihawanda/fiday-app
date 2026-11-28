@@ -14,13 +14,13 @@ class _LogoutButtonState extends State<LogoutButton> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Mau keluar akun?'),
-        content: const Text('Absensimu tetap tersimpan. Kamu bisa masuk lagi kapan saja.'),
+        title: const Text('Sign out?'),
+        content: const Text('Your attendance stays saved. You can sign back in anytime.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Ya, keluar'),
+            child: const Text('Yes, sign out'),
           ),
         ],
       ),
@@ -32,7 +32,7 @@ class _LogoutButtonState extends State<LogoutButton> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Belum bisa keluar. Coba lagi, ya.')));
+            .showSnackBar(const SnackBar(content: Text('Could not sign out. Please try again.')));
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -43,6 +43,6 @@ class _LogoutButtonState extends State<LogoutButton> {
   Widget build(BuildContext context) => OutlinedButton.icon(
     onPressed: busy ? null : logout,
     icon: const Icon(Icons.logout),
-    label: Text(busy ? 'Sebentar…' : 'Keluar akun'),
+    label: Text(busy ? 'Hold on…' : 'Sign out'),
   );
 }

@@ -31,13 +31,13 @@ class _FrontCameraPageState extends State<FrontCameraPage> {
     builder: (context, _) => PopScope(
       canPop: !session.busy,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Kamera depan')),
+        appBar: AppBar(title: const Text('Front camera')),
         body: SafeArea(
           child: Column(
             children: [
               const Padding(
                 padding: EdgeInsets.all(20),
-                child: Text('Posisikan wajahmu di tengah. Cari tempat yang cukup terang, ya.'),
+                child: Text('Center your face in the frame and find a well-lit spot.'),
               ),
               Expanded(
                 child: Center(
@@ -64,7 +64,7 @@ class _FrontCameraPageState extends State<FrontCameraPage> {
               Padding(
                 padding: const EdgeInsets.all(24),
                 child: session.error != null
-                    ? OutlinedButton(onPressed: session.open, child: const Text('Coba lagi'))
+                    ? OutlinedButton(onPressed: session.open, child: const Text('Try again'))
                     : FilledButton.icon(
                         onPressed: session.busy || session.controller == null
                             ? null
@@ -73,7 +73,7 @@ class _FrontCameraPageState extends State<FrontCameraPage> {
                                 if (context.mounted && bytes != null) Navigator.pop(context, bytes);
                               },
                         icon: const Icon(Icons.camera_alt_outlined),
-                        label: Text(session.busy ? 'Sebentar…' : 'Ambil foto'),
+                        label: Text(session.busy ? 'Hold on…' : 'Take photo'),
                       ),
               ),
             ],

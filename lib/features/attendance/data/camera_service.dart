@@ -9,17 +9,17 @@ abstract final class CameraService {
     final consent = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Pakai kamera depan, ya?'),
+        title: const Text('Use the front camera?'),
         content: const Text(
-          'Klock perlu akses kamera untuk foto wajahmu. Foto baru dikirim '
-          'setelah kamu menekan tombol simpan. Tidak ada akses ke galeri atau mikrofon.',
+          'Fiday needs camera access to take your face photo. The photo is only sent '
+          'after you tap submit. There is no access to your gallery or microphone.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Nanti dulu'),
+            child: const Text('Not now'),
           ),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Lanjut')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Continue')),
         ],
       ),
     );

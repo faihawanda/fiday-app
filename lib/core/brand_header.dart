@@ -1,27 +1,22 @@
 import 'package:flutter/material.dart';
 
-import 'klock_mark.dart';
+import 'mascot.dart';
 import 'theme_picker.dart';
 
 class BrandHeader extends StatelessWidget {
-  const BrandHeader({super.key});
+  const BrandHeader({super.key, this.showTheme = true});
+  final bool showTheme;
   @override
-  Widget build(BuildContext context) => const Row(
+  Widget build(BuildContext context) => Row(
     children: [
-      KlockMark(size: 36),
-      SizedBox(width: 10),
-      Expanded(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(
-            'klock',
-            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -1),
-          ),
-        ),
+      const Mascot(size: 30),
+      const SizedBox(width: 10),
+      const Text(
+        'Fiday',
+        style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -1.2),
       ),
-      SizedBox(width: 12),
-      ThemePicker(),
+      const Spacer(),
+      if (showTheme) const ThemePicker(),
     ],
   );
 }
