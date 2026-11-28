@@ -60,3 +60,4 @@ dan sesi QA bersama trainer untuk menguji backend nyata.
 Jangan memakai `allow read, write: if true`, hardcoded login, timestamp HP, atau
 menyimpan password untuk membuat UI tampak bekerja. Proyek ini memakai Spark dan
 Blob foto maksimal 100 KB, bukan Cloud Storage/Functions.
+# fiday-app
